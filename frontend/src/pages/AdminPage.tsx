@@ -8073,51 +8073,75 @@ export default function AdminPage({ user, onLogout, initialSection }: Props) {
             <h4 style={{ ...styles.title, marginBottom: 10 }}>Create User</h4>
             <div className="admin-form-grid" style={{ ...styles.row, marginBottom: 14 }}>
               {organizations.length > 0 ? (
-                <select
-                  style={styles.input}
-                  value={newUserOrganizationId}
-                  onChange={(e) => setNewUserOrganizationId(Number(e.target.value))}
-                >
-                  <option value={0}>Select organization</option>
-                  {organizations.map((organization) => (
-                    <option key={organization.id} value={organization.id}>
-                      {organization.name}
-                    </option>
-                  ))}
-                </select>
+                <div className="user-form-field">
+                  <label htmlFor="create-user-organization">Organization</label>
+                  <select
+                    id="create-user-organization"
+                    style={styles.input}
+                    value={newUserOrganizationId}
+                    onChange={(e) => setNewUserOrganizationId(Number(e.target.value))}
+                  >
+                    <option value={0}>Select organization</option>
+                    {organizations.map((organization) => (
+                      <option key={organization.id} value={organization.id}>
+                        {organization.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               ) : null}
-              <input
-                style={styles.input}
-                type="email"
-                placeholder="Email"
-                value={newEmail}
-                onChange={(e) => setNewEmail(e.target.value)}
-              />
-              <input
-                style={styles.input}
-                placeholder="Username"
-                value={newUsername}
-                onChange={(e) => setNewUsername(e.target.value)}
-              />
-              <PasswordInput
-                placeholder="Password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-              <input
-                style={styles.input}
-                placeholder="Full Name"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-              />
-              <select
-                style={styles.input}
-                value={newRole}
-                onChange={(e) => setNewRole(e.target.value as "admin" | "user")}
-              >
-                <option value="user">user</option>
-                <option value="admin">admin</option>
-              </select>
+              <div className="user-form-field">
+                <label htmlFor="create-user-email">Email</label>
+                <input
+                  id="create-user-email"
+                  style={styles.input}
+                  type="email"
+                  placeholder="Email"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                />
+              </div>
+              <div className="user-form-field">
+                <label htmlFor="create-user-username">Username</label>
+                <input
+                  id="create-user-username"
+                  style={styles.input}
+                  placeholder="Username"
+                  value={newUsername}
+                  onChange={(e) => setNewUsername(e.target.value)}
+                />
+              </div>
+              <div className="user-form-field">
+                <label htmlFor="create-user-password">Password</label>
+                <PasswordInput
+                  id="create-user-password"
+                  placeholder="Password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+              </div>
+              <div className="user-form-field">
+                <label htmlFor="create-user-full-name">Full Name</label>
+                <input
+                  id="create-user-full-name"
+                  style={styles.input}
+                  placeholder="Full Name"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                />
+              </div>
+              <div className="user-form-field">
+                <label htmlFor="create-user-role">Role</label>
+                <select
+                  id="create-user-role"
+                  style={styles.input}
+                  value={newRole}
+                  onChange={(e) => setNewRole(e.target.value as "admin" | "user")}
+                >
+                  <option value="user">user</option>
+                  <option value="admin">admin</option>
+                </select>
+              </div>
 
               <button style={styles.button} onClick={handleCreateUser}>
                 Create User
