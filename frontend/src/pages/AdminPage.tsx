@@ -8186,39 +8186,59 @@ export default function AdminPage({ user, onLogout, initialSection }: Props) {
                 >
                   {editingUserId === u.id ? (
                     <>
-                      <div style={{ ...styles.row, marginBottom: 10 }}>
-                        <input
-                          style={styles.input}
-                          type="email"
-                          placeholder="Email"
-                          value={editEmail}
-                          onChange={(e) => setEditEmail(e.target.value)}
-                        />
-                        <input
-                          style={styles.input}
-                          placeholder="Username"
-                          value={editUsername}
-                          onChange={(e) => setEditUsername(e.target.value)}
-                        />
-                        <PasswordInput
-                          placeholder="New Password (optional)"
-                          value={editPassword}
-                          onChange={(e) => setEditPassword(e.target.value)}
-                        />
-                        <input
-                          style={styles.input}
-                          placeholder="Full Name"
-                          value={editName}
-                          onChange={(e) => setEditName(e.target.value)}
-                        />
-                        <select
-                          style={styles.input}
-                          value={editRole}
-                          onChange={(e) => setEditRole(e.target.value as "admin" | "user")}
-                        >
-                          <option value="user">user</option>
-                          <option value="admin">admin</option>
-                        </select>
+                      <div className="admin-form-grid" style={{ ...styles.row, marginBottom: 10 }}>
+                        <div className="user-form-field">
+                          <label htmlFor="edit-user-email">Email</label>
+                          <input
+                            id="edit-user-email"
+                            style={styles.input}
+                            type="email"
+                            placeholder="Email"
+                            value={editEmail}
+                            onChange={(e) => setEditEmail(e.target.value)}
+                          />
+                        </div>
+                        <div className="user-form-field">
+                          <label htmlFor="edit-user-username">Username</label>
+                          <input
+                            id="edit-user-username"
+                            style={styles.input}
+                            placeholder="Username"
+                            value={editUsername}
+                            onChange={(e) => setEditUsername(e.target.value)}
+                          />
+                        </div>
+                        <div className="user-form-field">
+                          <label htmlFor="edit-user-password">New Password (optional)</label>
+                          <PasswordInput
+                            id="edit-user-password"
+                            placeholder="New Password (optional)"
+                            value={editPassword}
+                            onChange={(e) => setEditPassword(e.target.value)}
+                          />
+                        </div>
+                        <div className="user-form-field">
+                          <label htmlFor="edit-user-full-name">Full Name</label>
+                          <input
+                            id="edit-user-full-name"
+                            style={styles.input}
+                            placeholder="Full Name"
+                            value={editName}
+                            onChange={(e) => setEditName(e.target.value)}
+                          />
+                        </div>
+                        <div className="user-form-field">
+                          <label htmlFor="edit-user-role">Role</label>
+                          <select
+                            id="edit-user-role"
+                            style={styles.input}
+                            value={editRole}
+                            onChange={(e) => setEditRole(e.target.value as "admin" | "user")}
+                          >
+                            <option value="user">user</option>
+                            <option value="admin">admin</option>
+                          </select>
+                        </div>
                       </div>
                       <div style={styles.row}>
                         <button style={styles.secondaryButton} onClick={cancelEditUser}>
