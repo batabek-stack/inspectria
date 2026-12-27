@@ -48,6 +48,12 @@ export async function requestPasswordResetCode(username: string, email: string) 
   });
 }
 
+export async function requestPasswordResetLink(email: string) {
+  return apiPost<{ success: boolean; message: string }>("/auth/password-reset/request-link", {
+    email,
+  });
+}
+
 export async function verifyPasswordResetCode(username: string, email: string, code: string) {
   return apiPost<{ success: boolean; token: string; expiresAt: string; message: string }>(
     "/auth/password-reset/verify-code",

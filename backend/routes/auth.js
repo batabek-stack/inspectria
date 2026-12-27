@@ -5,10 +5,15 @@ const db = require("../db");
 const { authRequired } = require("../middleware/auth");
 const {
   sendPasswordResetCode,
+  sendPasswordResetLink,
   sendUserRegistrationRequestEmail,
   sendWelcomeEmail,
 } = require("../services/emailService");
 const { logEmailEvent } = require("../services/emailLogService");
+const {
+  createPasswordResetLinkHandler,
+  createCompletePasswordResetHandler,
+} = require("../services/passwordResetService");
 
 const router = express.Router();
 
@@ -671,6 +676,10 @@ router.post("/logout", authRequired, async (req, res, next) => {
   }
 });
 
+router.post("/password-reset/request-link", createPasswordResetLinkHandler({
+  db, sendPasswordResetLink, logEmailEvent,
+}));
+
 router.post("/password-reset/request-code", async (req, res, next) => {
   try {
     const { username, email } = req.body || {};
@@ -833,50 +842,9 @@ router.post("/password-reset/verify-code", async (req, res, next) => {
   }
 });
 
-router.post("/password-reset/complete", async (req, res, next) => {
-  try {
-    const { token, password } = req.body || {};
-
-    if (!token || !password) {
-      return res.status(400).json({ message: "Reset token and new password are required" });
-    }
-
-    if (String(password).length < 6) {
-      return res.status(400).json({ message: "Password must be at least 6 characters" });
-    }
-
-    const resetToken = await db.one(
-      `
-      SELECT id, user_id
-      FROM password_reset_tokens
-      WHERE token_hash = $1
-        AND used_at IS NULL
-        AND expires_at > NOW()
-    `,
-      [hashResetToken(token)]
-    );
-
-    if (!resetToken) {
-      return res.status(400).json({ message: "Reset link is invalid or expired" });
-    }
-
-    await db.transaction(async (client) => {
-      await client.query("UPDATE users SET password_hash = $1 WHERE id = $2", [
-        await bcrypt.hash(String(password), 10),
-        resetToken.user_id,
-      ]);
-
-      await client.query("UPDATE password_reset_tokens SET used_at = NOW() WHERE id = $1", [
-        resetToken.id,
-      ]);
-
-      await client.query("DELETE FROM sessions WHERE user_id = $1", [resetToken.user_id]);
-    });
-
-    res.json({ success: true, message: "Password reset successfully" });
-  } catch (error) {
-    next(error);
-  }
-});
+router.post("/password-reset/complete", createCompletePasswordResetHandler({
+  db,
+  hashPassword: (password) => bcrypt.hash(password, 10),
+}));
 
 module.exports = router;

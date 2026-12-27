@@ -203,6 +203,54 @@ async function sendWelcomeEmail({ to, role, isEnterprise = false }) {
   });
 }
 
+function buildPasswordResetLinkEmail({ to, accounts, expiresInMinutes = 30 }) {
+  const textAccounts = accounts.map((account) => [
+    `Organization Name: ${account.organizationName}`,
+    `Username: ${account.username}`,
+    `Reset Password: ${account.resetUrl}`,
+  ].join("\n")).join("\n\n");
+  const htmlAccounts = accounts.map((account) => `
+    <div style="margin:20px 0;padding:16px;border:1px solid #b9d3d1;border-radius:8px;">
+      <p><strong>Organization Name:</strong> ${escapeHtml(account.organizationName)}</p>
+      <p><strong>Username:</strong> ${escapeHtml(account.username)}</p>
+      <p><a href="${escapeHtml(account.resetUrl)}" style="display:inline-block;padding:10px 16px;background:#0f766e;color:#fff;border-radius:6px;text-decoration:none;">Reset Password</a></p>
+      <p style="word-break:break-all;">${escapeHtml(account.resetUrl)}</p>
+    </div>
+  `).join("");
+
+  return {
+    to,
+    subject: "Inspectria password reset link",
+    text: [
+      "Hello,",
+      "",
+      "Use the reset link for the account whose password you want to change.",
+      "Your sign-in details are shown below for reference.",
+      "",
+      textAccounts,
+      "",
+      `Each link expires in ${expiresInMinutes} minutes and can be used only once.`,
+      "If you did not request a password reset, you can ignore this email.",
+      "",
+      "Best regards,",
+      "Inspectria Team",
+    ].join("\n"),
+    html: `
+      <p>Hello,</p>
+      <p>Use the reset link for the account whose password you want to change.</p>
+      <p>Your sign-in details are shown below for reference.</p>
+      ${htmlAccounts}
+      <p>Each link expires in ${escapeHtml(expiresInMinutes)} minutes and can be used only once.</p>
+      <p>If you did not request a password reset, you can ignore this email.</p>
+      <p>Best regards,<br />Inspectria Team</p>
+    `,
+  };
+}
+
+async function sendPasswordResetLink(payload) {
+  return sendReportEmail(buildPasswordResetLinkEmail(payload));
+}
+
 async function sendPasswordResetCode({ to, username, code }) {
   const safeUsername = escapeHtml(username);
   const safeCode = escapeHtml(code);
@@ -620,6 +668,8 @@ module.exports = {
   sendAppMessageEmail,
   sendBillingTrialReminderEmail,
   sendPasswordResetCode,
+  sendPasswordResetLink,
+  buildPasswordResetLinkEmail,
   sendTemplateShareEmail,
   sendUserRegistrationRequestEmail,
   sendWelcomeEmail,
